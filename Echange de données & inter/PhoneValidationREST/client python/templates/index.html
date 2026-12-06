@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Phone Number Validation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  </head>
+  <body>
+    <main class="card">
+      <h1>Phone number validation</h1>
+      <p class="description">Enter a number to check whether it is valid.</p>
+
+      <form method="post">
+        <label for="phone-number">Phone number</label>
+        <input
+          id="phone-number"
+          name="number"
+          type="tel"
+          placeholder="0612345678"
+          autocomplete="tel"
+          value="{{ number }}"
+          required
+        >
+        <button type="submit">Validate number</button>
+      </form>
+
+      {% if message %}
+        <p class="result {{ result_kind }}" role="status" aria-live="polite">{{ message }}</p>
+      {% endif %}
+    </main>
+  </body>
+</html>
