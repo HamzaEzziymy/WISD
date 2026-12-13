@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Credit Card Client</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: #172033;
+        background: #f3f6fb;
+      }
+
+      * { box-sizing: border-box; }
+
+      body { margin: 0; }
+
+      main {
+        width: min(1050px, calc(100% - 32px));
+        margin: 48px auto;
+      }
+
+      h1 { margin: 0 0 8px; }
+      h2 { margin: 0 0 18px; font-size: 1.15rem; }
+      p { color: #5a667b; }
+
+      .panel {
+        margin-top: 20px;
+        padding: 22px;
+        border: 1px solid #e0e6f0;
+        border-radius: 12px;
+        background: white;
+        box-shadow: 0 8px 24px #1720330a;
+      }
+
+      .toolbar, .fields {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 12px;
+      }
+
+      label {
+        display: grid;
+        gap: 6px;
+        color: #46536a;
+        font-size: .9rem;
+      }
+
+      input, select, button {
+        min-height: 40px;
+        padding: 8px 11px;
+        border: 1px solid #cbd4e2;
+        border-radius: 7px;
+        font: inherit;
+      }
+
+      input, select { background: white; }
+
+      button {
+        border-color: #315ed0;
+        color: white;
+        background: #315ed0;
+        cursor: pointer;
+      }
+
+      button.secondary {
+        color: #315ed0;
+        background: white;
+      }
+
+      button:hover { filter: brightness(.95); }
+      button:disabled { cursor: wait; opacity: .65; }
+
+      .message {
+        min-height: 24px;
+        margin: 14px 0 0;
+        color: #315ed0;
+      }
+
+      .message.error { color: #b42318; }
+
+      .table-wrap { overflow-x: auto; }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+      }
+
+      th, td {
+        padding: 11px 9px;
+        border-bottom: 1px solid #e8edf4;
+      }
+
+      th { color: #5a667b; font-size: .85rem; }
+
+      pre {
+        overflow-x: auto;
+        margin: 0;
+        padding: 14px;
+        border-radius: 8px;
+        color: #e5ecf8;
+        background: #182235;
+      }
+
+      @media (max-width: 600px) {
+        main { margin: 24px auto; }
+        .panel { padding: 16px; }
+        .fields label { width: 100%; }
+        .fields input, .fields select { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Credit Card Client</h1>
+      <p>Browse cards and try the REST API from this page.</p>
+
+      <section class="panel" aria-labelledby="cards-title">
+        <div class="toolbar">
+          <h2 id="cards-title" style="margin: 0 auto 0 0">Cards</h2>
+          <label>
+            Card ID
+            <input id="lookup-id" type="number" value="1">
+          </label>
+          <button id="get-card" class="secondary" type="button">Get card</button>
+          <button id="refresh" type="button">Refresh list</button>
+        </div>
+        <p id="message" class="message" role="status" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>Number</th><th>Type</th></tr>
+            </thead>
+            <tbody id="cards">
+              <tr><td colspan="3">Loading cards…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="actions-title">
+        <h2 id="actions-title">Validate or create a card</h2>
+        <form id="card-form">
+          <div class="fields">
+            <label>
+              Card ID
+              <input name="creditCardId" type="number" min="1" value="42" required>
+            </label>
+            <label>
+              Number
+              <input name="number" type="number" min="0" value="26598" required>
+            </label>
+            <label>
+              Type
+              <select name="type">
+                <option>VISA</option>
+                <option>MASTERCARD</option>
+                <option>AMEX</option>
+              </select>
+            </label>
+            <button id="validate" class="secondary" type="button">Validate (JSON)</button>
+            <button id="create" type="button">Create (XML)</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="result-title">
+        <h2 id="result-title">Response</h2>
+        <pre id="result">Choose an action to see its response.</pre>
+      </section>
+    </main>
+
+    <script>
+      const cardsBody = document.getElementById("cards");
+      const message = document.getElementById("message");
+      const result = document.getElementById("result");
+      const form = document.getElementById("card-form");
+
+      function showResult(value) {
+        result.textContent = JSON.stringify(value, null, 2);
+      }
+
+      async function api(path, options) {
+        const response = await fetch(path, options);
+        const contentType = response.headers.get("content-type") || "";
+        let body = null;
+
+        if (contentType.includes("application/json")) {
+          body = await response.json();
+        } else {
+          const text = await response.text();
+          if (text) body = text;
+        }
+
+        if (!response.ok) {
+          const detail = body && typeof body === "object" ? body.error || JSON.stringify(body) : body;
+          throw new Error(`${response.status} ${response.statusText}${detail ? `: ${detail}` : ""}`);
+        }
+        return { status: response.status, body, location: response.headers.get("location") };
+      }
+
+      function setMessage(text, isError) {
+        message.textContent = text;
+        message.classList.toggle("error", Boolean(isError));
+      }
+
+      function addCell(row, value) {
+        const cell = document.createElement("td");
+        cell.textContent = value == null ? "" : String(value);
+        row.appendChild(cell);
+      }
+
+      function renderCards(cards) {
+        cardsBody.replaceChildren();
+        if (!Array.isArray(cards) || cards.length === 0) {
+          const row = cardsBody.insertRow();
+          const cell = row.insertCell();
+          cell.colSpan = 3;
+          cell.textContent = "No cards returned.";
+          return;
+        }
+
+        for (const card of cards) {
+          const row = cardsBody.insertRow();
+          addCell(row, card.creditCardId ?? card.CreditCardId ?? card.id);
+          addCell(row, card.number);
+          addCell(row, card.type);
+        }
+      }
+
+      async function loadCards() {
+        setMessage("Loading cards…", false);
+        try {
+          const response = await api("/api/cards");
+          renderCards(response.body);
+          setMessage("Card list loaded.", false);
+          showResult(response.body);
+        } catch (error) {
+          renderCards([]);
+          setMessage(error.message, true);
+        }
+      }
+
+      function cardFromForm() {
+        const data = new FormData(form);
+        return {
+          creditCardId: Number(data.get("creditCardId")),
+          number: Number(data.get("number")),
+          type: data.get("type"),
+        };
+      }
+
+      async function perform(action) {
+        if (!form.reportValidity()) return;
+        const card = cardFromForm();
+        setMessage(`${action} request…`, false);
+        try {
+          const response = await api(`/api/${action}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(card),
+          });
+          showResult({ status: response.status, location: response.location, body: response.body });
+          setMessage(`${action === "validate" ? "Validation" : "Create"} request completed.`, false);
+        } catch (error) {
+          setMessage(error.message, true);
+          showResult({ error: error.message });
+        }
+      }
+
+      document.getElementById("refresh").addEventListener("click", loadCards);
+      document.getElementById("get-card").addEventListener("click", async () => {
+        const id = document.getElementById("lookup-id").value;
+        if (!id) {
+          setMessage("Enter a card ID.", true);
+          return;
+        }
+        try {
+          const response = await api(`/api/cards/${encodeURIComponent(id)}`);
+          showResult(response.body);
+          setMessage("Card loaded.", false);
+        } catch (error) {
+          setMessage(error.message, true);
+          showResult({ error: error.message });
+        }
+      });
+      document.getElementById("validate").addEventListener("click", () => perform("validate"));
+      document.getElementById("create").addEventListener("click", () => perform("create"));
+
+      loadCards();
+    </script>
+  </body>
+</html>
