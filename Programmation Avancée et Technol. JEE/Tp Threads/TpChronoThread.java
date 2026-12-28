@@ -28,7 +28,7 @@ public class TpChronoThread implements Runnable {
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(new BorderLayout(12, 12));
 
-        timeLabel = new JLabel("00:00:00.00", SwingConstants.CENTER);
+        timeLabel = new JLabel("00:00.000", SwingConstants.CENTER);
         timeLabel.setFont(new Font(Font.MONOSPACED, Font.BOLD, 48));
         frame.add(timeLabel, BorderLayout.CENTER);
 
@@ -76,18 +76,17 @@ public class TpChronoThread implements Runnable {
         timer.stop();
         running = false;
         elapsedNanos = 0;
-        timeLabel.setText("00:00:00.00");
+        timeLabel.setText("00:00.000");
     }
 
     private void updateTime() {
         long totalMillis = (elapsedNanos
                 + (running ? System.nanoTime() - startedAt : 0)) / 1_000_000;
-        long hours = totalMillis / 3_600_000;
-        long minutes = totalMillis / 60_000 % 60;
+        long minutes = totalMillis / 60_000;
         long seconds = totalMillis / 1_000 % 60;
-        long hundredths = totalMillis / 10 % 100;
-        timeLabel.setText(String.format("%02d:%02d:%02d.%02d",
-                hours, minutes, seconds, hundredths));
+        long millis = totalMillis % 1_000;
+        timeLabel.setText(String.format("%02d:%02d.%03d",
+                minutes, seconds, millis));
     }
 
     public static void main(String[] args) {
