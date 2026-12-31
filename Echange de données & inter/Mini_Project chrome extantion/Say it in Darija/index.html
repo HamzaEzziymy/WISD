@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f4ef" />
+    <title>Darija — Moroccan Arabic translator</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Darija home">
+          <span class="brand-mark" aria-hidden="true">د</span>
+          <span>darija<span class="brand-period">.</span></span>
+        </a>
+        <span class="topbar-note"><span class="status-dot"></span> MOROCCAN ARABIC</span>
+      </header>
+
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">A little closer to Morocco</p>
+        <h1 id="page-title">Say it in <span>Darija.</span></h1>
+        <p class="intro-copy">Natural translations for everyday conversations.</p>
+      </section>
+
+      <section class="translator" aria-label="Translator">
+        <div class="language-bar">
+          <div class="language-label">
+            <span class="language-icon" aria-hidden="true">文</span>
+            <span>Translate from</span>
+            <select id="source-language" aria-label="Source language">
+              <option value="the detected language">Auto-detect</option>
+              <option>English</option>
+              <option>French</option>
+              <option>Arabic</option>
+              <option>Spanish</option>
+              <option>German</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <span class="to-arrow" aria-hidden="true">→</span>
+          <div class="language-label target-label">
+            <span class="language-icon darija-icon" aria-hidden="true">ض</span>
+            <span>Translate to</span>
+            <strong>Moroccan Darija</strong>
+          </div>
+        </div>
+
+        <div class="translation-panels">
+          <div class="panel input-panel">
+            <label class="sr-only" for="source-text">Text to translate</label>
+            <textarea id="source-text" maxlength="4000" placeholder="Type something you’d like to say…" spellcheck="true"></textarea>
+            <div class="panel-footer">
+              <span id="char-count">0 / 4,000</span>
+              <button class="icon-button" id="clear-button" type="button" aria-label="Clear text" title="Clear text">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="panel output-panel" aria-live="polite">
+            <div id="translation" class="translation-placeholder">Your Darija translation will appear here…</div>
+            <div class="panel-footer output-footer">
+              <span id="output-hint">Darija · Moroccan Arabic</span>
+              <button class="icon-button" id="copy-button" type="button" aria-label="Copy translation" title="Copy translation" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <p class="privacy-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 1 1 8 0v3" /></svg> Your text is sent securely to OpenRouter for translation.</p>
+          <button class="translate-button" id="translate-button" type="button">
+            <span>Translate</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+          </button>
+        </div>
+        <p class="error-message" id="error-message" role="alert" hidden></p>
+      </section>
+
+      <section class="api-settings" aria-label="API key settings">
+        <details>
+          <summary><span class="settings-lock" aria-hidden="true">⌑</span> OpenRouter API key <span class="settings-summary-note">Needed · kept for this browser session</span></summary>
+          <div class="key-controls">
+            <label for="api-key">API key</label>
+            <input id="api-key" type="password" autocomplete="off" placeholder="sk-or-v1-…" />
+            <button id="forget-key-button" class="forget-key-button" type="button">Forget key</button>
+            <p>Your key is held in Chrome session storage (not synced) and sent only to OpenRouter. It clears when Chrome closes.</p>
+          </div>
+        </details>
+      </section>
+
+      <footer class="page-footer">
+        <span>Made for everyday conversations.</span>
+        <span>Powered by OpenRouter <span class="footer-sparkle">✳</span></span>
+      </footer>
+    </main>
+  </body>
+</html>

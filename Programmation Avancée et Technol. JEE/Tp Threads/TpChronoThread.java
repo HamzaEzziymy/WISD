@@ -10,12 +10,10 @@ import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 public class TpChronoThread implements Runnable {
-    private long elapsedNanos;
-    private long startedAt;
+    private long tempsPasse;
+    private long tempsDebut;
     private boolean running;
-    private JLabel timeLabel;
-    private JButton startButton;
-    private JButton pauseButton;
+    private JLabel labelTemps;
     private Timer timer;
 
     @Override
@@ -24,40 +22,41 @@ public class TpChronoThread implements Runnable {
     }
 
     private void createWindow() {
-        JFrame frame = new JFrame("Chronomètre");
+        JFrame frame = new JFrame("Chronometre");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(new BorderLayout(12, 12));
 
-        timeLabel = new JLabel("00:00.000", SwingConstants.CENTER);
-        timeLabel.setFont(new Font(Font.MONOSPACED, Font.BOLD, 48));
-        frame.add(timeLabel, BorderLayout.CENTER);
+        labelTemps = new JLabel("00:00:000", SwingConstants.CENTER);
+        labelTemps.setFont(new Font("Monospaced", Font.BOLD, 48));
+        frame.add(labelTemps, BorderLayout.CENTER);
 
-        startButton = new JButton("Start");
-        startButton.addActionListener(event -> start());
+        JButton boutonDemarrer = new JButton("Start");
+        boutonDemarrer.addActionListener(event -> demarrer());
 
-        pauseButton = new JButton("Pause");
-        pauseButton.addActionListener(event -> pause());
+        JButton boutonPause = new JButton("Pause");
+        boutonPause.addActionListener(event -> pause());
 
-        JButton stopButton = new JButton("Stop");
-        stopButton.addActionListener(event -> stop());
+        JButton boutonStop = new JButton("Stop");
+        boutonStop.addActionListener(event -> stop());
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
-        buttons.add(startButton);
-        buttons.add(pauseButton);
-        buttons.add(stopButton);
+        buttons.add(boutonDemarrer);
+        buttons.add(boutonPause);
+        buttons.add(boutonStop);
         frame.add(buttons, BorderLayout.SOUTH);
 
-        timer = new Timer(10, event -> updateTime());
+        timer = new Timer(10, event -> afficherTemps());
         frame.setSize(420, 180);
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
     }
 
-    private void start() {
+    private void demarrer() {
         if (running) {
             return;
         }
-        startedAt = System.nanoTime();
+
+        tempsDebut = System.currentTimeMillis();
         running = true;
         timer.start();
     }
@@ -66,27 +65,33 @@ public class TpChronoThread implements Runnable {
         if (!running) {
             return;
         }
-        elapsedNanos += System.nanoTime() - startedAt;
+
+        tempsPasse = tempsPasse + (System.currentTimeMillis() - tempsDebut);
         timer.stop();
         running = false;
-        updateTime();
+        afficherTemps();
     }
 
     private void stop() {
         timer.stop();
         running = false;
-        elapsedNanos = 0;
-        timeLabel.setText("00:00.000");
+        tempsPasse = 0;
+        labelTemps.setText("00:00:000");
     }
 
-    private void updateTime() {
-        long totalMillis = (elapsedNanos
-                + (running ? System.nanoTime() - startedAt : 0)) / 1_000_000;
-        long minutes = totalMillis / 60_000;
-        long seconds = totalMillis / 1_000 % 60;
-        long millis = totalMillis % 1_000;
-        timeLabel.setText(String.format("%02d:%02d.%03d",
-                minutes, seconds, millis));
+    private void afficherTemps() {
+        long tempsTotal = tempsPasse;
+
+        if (running) {
+            tempsTotal = tempsTotal + (System.currentTimeMillis() - tempsDebut);
+        }
+
+        long minutes = tempsTotal / 60000;
+        long secondes = (tempsTotal / 1000) % 60;
+        long millisecondes = tempsTotal % 1000;
+
+        labelTemps.setText(String.format("%02d:%02d:%03d",
+                minutes, secondes, millisecondes));
     }
 
     public static void main(String[] args) {

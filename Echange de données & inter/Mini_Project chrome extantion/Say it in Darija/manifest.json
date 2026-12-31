@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Darija Translator",
+  "version": "1.0.0",
+  "description": "Translate text into natural Moroccan Darija.",
+  "minimum_chrome_version": "102",
+  "permissions": ["storage"],
+  "host_permissions": ["https://openrouter.ai/*"],
+  "action": {
+    "default_title": "Translate to Darija",
+    "default_popup": "index.html"
+  }
+}
