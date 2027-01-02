@@ -1,0 +1,1 @@
+ex1: Bibliothèque. Une bibliothèque contient des documents; chaque document a un code et un titre. Un livre a en plus un auteur, un magazine un numero. Dessinez le diagramme de classes (classe abstraite Document), puis écrivez les classes Java avec une méthode afficher () polymorphe.
